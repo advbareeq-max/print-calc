@@ -738,7 +738,10 @@ document.addEventListener("input", function(e){
   if(!k || !S[list] || !S[list][i]) return;
   S[list][i][k] = (k === "name" || k === "basis") ? t.value : (t.value === "" ? 0 : parseFloat(t.value));
   saveS();
-  if(list === "papers"){ fillPaperSelect(); refreshNotes(); }
+  if(list === "papers"){
+    if(S.papers[i].id === C.paperId && k === "price"){ C.paperPrice = +S.papers[i].price; saveC(); if($("paperPrice")) $("paperPrice").value = C.paperPrice; }
+    fillPaperSelect(); refreshNotes();
+  }
   if(list === "fins"){ fillFinBoxes(); }
   if(list === "sheets"){ fillSheetSelect(); }
   render();
@@ -776,9 +779,23 @@ function bindSettingsNumbers(){
   Object.keys(map).forEach(function(id){
     var el = $(id); if(!el) return;
     el.addEventListener("input", function(){
-      var m = map[id];
-      S[m[0]][m[1]] = el.value === "" ? 0 : parseFloat(el.value);
-      saveS(); refreshNotes(); render();
+      var m = map[id], prev = S[m[0]][m[1]];
+      var v = el.value === "" ? 0 : parseFloat(el.value);
+      S[m[0]][m[1]] = v;
+      saveS();
+      if(m[0] === "defs"){
+        var ck = null;
+        if(m[1] === "labor") ck = "labor";
+        else if(m[1] === "margin") ck = "margin";
+        else if(m[1] === "tax") ck = "tax";
+        else if(m[1] === "wasteOffset" && C.type === "offset") ck = "waste";
+        else if(m[1] === "wasteDigital" && C.type === "digital") ck = "waste";
+        if(ck && (+C[ck] === +prev)){
+          C[ck] = v; saveC();
+          if($(ck)) $(ck).value = v;
+        }
+      }
+      refreshNotes(); render();
     });
   });
 }
