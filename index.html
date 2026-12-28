@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>حاسبة المطبوعات</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%D8%AD%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --ink:#12222b; --muted:#647985;
+  --line:#e3e9ed; --brand:#0f766e; --brand-soft:#e6f2f0; --brand-ink:#0b5a54;
+  --amber:#b45309; --amber-soft:#fdf3e3; --red:#b42318; --ok:#15803d;
+  --r:16px; --shadow:0 1px 2px rgba(16,32,40,.06),0 6px 18px rgba(16,32,40,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+  font-size:15px; line-height:1.55; padding-bottom:96px;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px}
+header.app{
+  position:sticky;top:0;z-index:20;background:rgba(244,246,248,.92);
+  backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line);
+  padding:10px 0 0;
+}
+.brandrow{display:flex;align-items:center;gap:10px;padding:0 2px 10px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:17px;flex:0 0 auto}
+.brandrow h1{font-size:17px;margin:0;font-weight:700;letter-spacing:0}
+.brandrow .sub{font-size:11.5px;color:var(--muted);margin-top:-2px}
+.tabs{display:flex;gap:6px;background:#e9eef1;border-radius:12px;padding:4px}
+.tabs button{
+  flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;
+  padding:9px 6px;border-radius:9px;cursor:pointer;transition:.15s;
+}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--brand-ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+main{padding-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.card>h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:var(--brand-ink)}
+.card>h2 .n{width:22px;height:22px;border-radius:7px;background:var(--brand-soft);color:var(--brand-ink);
+  display:grid;place-items:center;font-size:12px;font-weight:700;flex:0 0 auto}
+.card>h2 .hint{margin-inline-start:auto;font-weight:400;font-size:11.5px;color:var(--muted)}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:420px){.g3{grid-template-columns:1fr 1fr}}
+label.f{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+input,select{
+  width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #d6dfe4;
+  border-radius:11px;padding:10px 11px;min-height:44px;appearance:none;
+}
+select{background-image:linear-gradient(45deg,transparent 50%,#647985 50%),linear-gradient(135deg,#647985 50%,transparent 50%);
+  background-position:calc(0% + 14px) 50%,calc(0% + 19px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:32px}
+input:focus,select:focus{outline:2px solid #9fd3ce;border-color:var(--brand);outline-offset:1px}
+input[type=number]{direction:ltr;text-align:right}
+.seg{display:flex;background:#eef2f4;border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;font:inherit;font-weight:600;color:var(--muted);
+  padding:9px 4px;border-radius:9px;cursor:pointer;font-size:13.5px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid #d6dfe4;background:#fff;border-radius:999px;
+  padding:8px 13px;font:inherit;font-size:13px;font-weight:600;color:var(--brand-ink);cursor:pointer}
+.chip:active{background:var(--brand-soft)}
+.fin{display:grid;gap:8px}
+.fin label{display:flex;align-items:center;gap:9px;border:1px solid #e6ecf0;border-radius:11px;padding:9px 11px;cursor:pointer}
+.fin label.on{border-color:#9fd3ce;background:#f2faf9}
+.fin input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--brand);flex:0 0 auto;padding:0}
+.fin .nm{font-weight:600;font-size:13.5px}
+.fin .pr{margin-inline-start:auto;font-size:11.5px;color:var(--muted);text-align:left;direction:ltr}
+.res{background:linear-gradient(180deg,#0f766e,#0b5f59);color:#fff;border:0}
+.res h2{color:#d8efec}
+.res h2 .n{background:rgba(255,255,255,.18);color:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.kpi{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px}
+.kpi .k{font-size:11.5px;color:#cfe9e6}
+.kpi .v{font-size:20px;font-weight:700;margin-top:2px;direction:ltr;text-align:right}
+.kpi .v small{font-size:12px;font-weight:500;opacity:.85}
+table.br{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+table.br td{padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.15)}
+table.br td:last-child{text-align:left;direction:ltr;white-space:nowrap}
+table.br tr.tot td{font-weight:700;border-bottom:0;font-size:14px}
+table.br tr.sub td{color:#cfe9e6}
+.note{font-size:11.5px;color:#cfe9e6;margin-top:8px;line-height:1.6}
+.bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border:0;border-radius:11px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer;
+  background:#fff;color:var(--brand-ink);flex:1;min-width:130px}
+.btn.ghost{background:rgba(255,255,255,.16);color:#fff}
+.btn.line{background:#fff;border:1px solid #d6dfe4;color:var(--brand-ink)}
+.warn{background:var(--amber-soft);border:1px solid #f3d9ab;color:#7c3f00;border-radius:12px;
+  padding:10px 12px;font-size:13px;margin-bottom:10px;display:none}
+.warn.show{display:block}
+.sticky{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+.sticky .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.sticky .t{font-size:11px;color:var(--muted);line-height:1.2}
+.sticky .a{font-size:18px;font-weight:800;direction:ltr}
+.sticky .u{font-size:11.5px;color:var(--muted);direction:ltr}
+.sticky button{margin-inline-start:auto;border:0;border-radius:11px;background:var(--brand);color:#fff;
+  font:inherit;font-weight:700;padding:11px 16px;cursor:pointer}
+.sec{margin:14px 0 6px;font-size:12px;font-weight:700;color:var(--muted)}
+.row{display:flex;align-items:flex-start;gap:6px;border:1px solid #e6ecf0;border-radius:12px;
+  padding:8px;margin-bottom:8px;background:#fbfcfd}
+.flds{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-width:0}
+.flds.three{grid-template-columns:1fr 1fr 1fr}
+.flds .full{grid-column:1/-1}
+.flds input,.flds select{min-width:0;width:100%;padding:8px 9px;min-height:40px;font-size:13.5px;border-radius:9px}
+.row .del{border:0;background:#fdeceb;color:var(--red);width:40px;height:40px;border-radius:9px;
+  font-size:17px;cursor:pointer;flex:0 0 auto}
+.addbtn{border:1px dashed #b9c7ce;background:#fff;color:var(--brand-ink);border-radius:11px;
+  padding:10px;font:inherit;font-weight:700;width:100%;cursor:pointer}
+.small{font-size:12px;color:var(--muted);line-height:1.65}
+.toggle{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:4px 0}
+.toggle span{font-size:13.5px;font-weight:600}
+.sw{width:48px;height:28px;border-radius:999px;background:#d6dfe4;border:0;position:relative;cursor:pointer;flex:0 0 auto}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.18s}
+.sw[aria-checked="true"]{background:var(--brand)}
+.sw[aria-checked="true"]::after{right:23px}
+.toast{position:fixed;bottom:110px;right:50%;transform:translateX(50%);background:#12222b;color:#fff;
+  padding:10px 16px;border-radius:11px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.toast.show{opacity:1}
+.hide{display:none!important}
+.badge{display:inline-block;background:var(--amber-soft);color:var(--amber);border:1px solid #f3d9ab;
+  border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700;margin-inline-start:6px}
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="logo">ح</div>
+      <div>
+        <h1>حاسبة المطبوعات</h1>
+        <div class="sub">تكلفة وسعر بيع شغل الطباعة</div>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button id="tabCalc" role="tab" aria-selected="true">الحساب</button>
+      <button id="tabSet" role="tab" aria-selected="false">الأسعار والإعدادات</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ CALC ============ -->
+<section id="screenCalc">
+
+  <div class="card">
+    <h2><span class="n">١</span>الطباعة</h2>
+    <div class="grid g2">
+      <div>
+        <label class="f">نوع الطباعة</label>
+        <div class="seg" id="segType">
+          <button data-v="offset" aria-pressed="true">أوفست</button>
+          <button data-v="digital" aria-pressed="false">ديجيتال</button>
+        </div>
+      </div>
+      <div>
+        <label class="f">الوش</label>
+        <div class="seg" id="segSides">
+          <button data-v="1" aria-pressed="true">وجه واحد</button>
+          <button data-v="2" aria-pressed="false">وش وظهر</button>
+        </div>
+      </div>
+      <div>
+        <label class="f">عدد الألوان</label>
+        <select id="colors">
+          <option value="1">١ لون</option>
+          <option value="2">٢ لون</option>
+          <option value="3">٣ لون</option>
+          <option value="4" selected>٤ لون</option>
+          <option value="5">٤ لون + سبوت</option>
+        </select>
+      </div>
+      <div>
+        <label class="f">الكمية (نسخة)</label>
+        <input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1000">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">٢</span>المقاس والفرخ</h2>
+    <div class="grid g2">
+      <div>
+        <label class="f">عرض المطبوع (سم)</label>
+        <input id="pieceW" type="number" inputmode="decimal" min="0.5" step="0.1" value="9">
+      </div>
+      <div>
+        <label class="f">طول المطبوع (سم)</label>
+        <input id="pieceH" type="number" inputmode="decimal" min="0.5" step="0.1" value="5.5">
+      </div>
+      <div>
+        <label class="f">مقاس الفرخ</label>
+        <select id="sheetSel"></select>
+      </div>
+      <div>
+        <label class="f">الفرخ المستخدم (سم)</label>
+        <div class="grid g2" style="gap:6px">
+          <input id="sheetW" type="number" inputmode="decimal" min="1" step="0.5" value="70" aria-label="عرض الفرخ">
+          <input id="sheetH" type="number" inputmode="decimal" min="1" step="0.5" value="100" aria-label="طول الفرخ">
+        </div>
+      </div>
+    </div>
+    <p class="small" id="bleedNote" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">٣</span>الورق</h2>
+    <div class="grid g2">
+      <div>
+        <label class="f">نوع الورق والجراماج</label>
+        <select id="paperSel"></select>
+      </div>
+      <div>
+        <label class="f">سعر الكيلو (ج)</label>
+        <input id="paperPrice" type="number" inputmode="decimal" min="0" step="1" value="60">
+      </div>
+    </div>
+    <p class="small" id="paperNote" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">٤</span>التشطيبات<span class="hint">اختار اللي على الشغل</span></h2>
+    <div class="fin" id="finBox"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">٥</span>الهالك والمصنعية والربح</h2>
+    <div class="grid g2">
+      <div>
+        <label class="f">نسبة الهالك %</label>
+        <input id="waste" type="number" inputmode="decimal" min="0" max="80" step="1" value="10">
+      </div>
+      <div>
+        <label class="f">مصنعية (ج)</label>
+        <input id="labor" type="number" inputmode="decimal" min="0" step="10" value="300">
+      </div>
+      <div>
+        <label class="f">هامش الربح %</label>
+        <input id="margin" type="number" inputmode="decimal" min="0" step="5" value="30">
+      </div>
+      <div>
+        <label class="f">الضريبة %</label>
+        <input id="tax" type="number" inputmode="decimal" min="0" max="40" step="1" value="14">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom:6px">أمثلة جاهزة</h2>
+    <div class="chips" id="examples"></div>
+  </div>
+
+  <div class="warn" id="warn"></div>
+
+  <div class="card res" id="resultCard">
+    <h2><span class="n">٦</span>النتيجة</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="k">الإجمالي للعميل</div><div class="v" id="kTotal">0 <small>ج</small></div></div>
+      <div class="kpi"><div class="k">سعر النسخة</div><div class="v" id="kUnit">0 <small>ج</small></div></div>
+      <div class="kpi"><div class="k">التكلفة الإجمالية</div><div class="v" id="kCost">0 <small>ج</small></div></div>
+      <div class="kpi"><div class="k">الفرخ المطلوب</div><div class="v" id="kSheets">0 <small>فرخ</small></div></div>
+    </div>
+    <table class="br" id="breakdown"></table>
+    <div class="note" id="calcNote"></div>
+    <div class="bar">
+      <button class="btn" id="copyBtn">نسخ عرض السعر</button>
+      <button class="btn ghost" id="shareBtn">مشاركة</button>
+    </div>
+  </div>
+
+  <p class="small" style="text-align:center;margin:14px 0 6px">
+    كل الأسعار تقديرية وقابلة للتعديل من «الأسعار والإعدادات»، وظبطها على أسعارك الحقيقية قبل ما تسعّر لعميل.
+  </p>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section id="screenSet" class="hide">
+  <div class="card">
+    <h2>الورق<span class="hint">الاسم · جرام · سعر الكيلو</span></h2>
+    <div id="setPapers"></div>
+    <button class="addbtn" data-add="papers">+ ضيف نوع ورق</button>
+  </div>
+
+  <div class="card">
+    <h2>مقاسات الفرخ<span class="hint">الاسم · العرض · الطول (سم)</span></h2>
+    <div id="setSheets"></div>
+    <button class="addbtn" data-add="sheets">+ ضيف مقاس فرخ</button>
+  </div>
+
+  <div class="card">
+    <h2>الطباعة</h2>
+    <div class="sec">أوفست</div>
+    <div class="grid g2">
+      <div><label class="f">سعر الألف سحبة للون (ج)</label><input id="sOffPrice" type="number" inputmode="decimal" step="5"></div>
+      <div><label class="f">لوح زنك CTP للون (ج)</label><input id="sOffPlate" type="number" inputmode="decimal" step="10"></div>
+      <div><label class="f">أقل عدد سحبات للون</label><input id="sOffMin" type="number" inputmode="numeric" step="100"></div>
+      <div><label class="f">أقل تكلفة طباعة (ج)</label><input id="sOffMinCost" type="number" inputmode="decimal" step="50"></div>
+    </div>
+    <div class="sec">ديجيتال</div>
+    <div class="grid g2">
+      <div><label class="f">سعر الوجه للفرخ (ج)</label><input id="sDigPrice" type="number" inputmode="decimal" step="0.25"></div>
+      <div><label class="f">أقل تكلفة طباعة (ج)</label><input id="sDigMinCost" type="number" inputmode="decimal" step="10"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>التشطيبات<span class="hint">الاسم · الوحدة · سعر/١٠٠٠ · أقل</span></h2>
+    <div id="setFins"></div>
+    <button class="addbtn" data-add="fins">+ ضيف تشطيب</button>
+  </div>
+
+  <div class="card">
+    <h2>الافتراضيات</h2>
+    <div class="grid g2">
+      <div><label class="f">هالك أوفست %</label><input id="sWasteOff" type="number" inputmode="decimal" step="1"></div>
+      <div><label class="f">هالك ديجيتال %</label><input id="sWasteDig" type="number" inputmode="decimal" step="1"></div>
+      <div><label class="f">مصنعية افتراضية (ج)</label><input id="sLabor" type="number" inputmode="decimal" step="50"></div>
+      <div><label class="f">هامش ربح افتراضي %</label><input id="sMargin" type="number" inputmode="decimal" step="5"></div>
+      <div><label class="f">الضريبة %</label><input id="sTax" type="number" inputmode="decimal" step="1"></div>
+      <div><label class="f">بليد (سم من كل ناحية)</label><input id="sBleed" type="number" inputmode="decimal" step="0.1"></div>
+      <div><label class="f">هامش أمان الفرخ (سم من كل ناحية)</label><input id="sGrip" type="number" inputmode="decimal" step="0.1"></div>
+      <div><label class="f">مسافة بين القطع (سم)</label><input id="sGutter" type="number" inputmode="decimal" step="0.1"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>البيانات</h2>
+    <p class="small" style="margin:0 0 10px">كل حاجة بتتحفظ على الجهاز لوحده. تقدر تصدّر الأسعار كملف وتستوردها على موبايل تاني.</p>
+    <div class="bar" style="margin:0">
+      <button class="btn line" id="exportBtn">تصدير JSON</button>
+      <button class="btn line" id="importBtn">استيراد JSON</button>
+      <button class="btn line" id="resetBtn" style="color:var(--red)">رجوع للأسعار الافتراضية</button>
+    </div>
+    <input id="importFile" type="file" accept="application/json,.json" class="hide">
+  </div>
+  <p class="small" style="text-align:center;margin:10px 0 6px">حاسبة المطبوعات — نسخة ١.٠</p>
+</section>
+</main>
+
+<div class="sticky" id="stickyBar">
+  <div class="in">
+    <div>
+      <div class="t">الإجمالي</div>
+      <div class="a" id="stTotal">0 ج</div>
+    </div>
+    <div class="u" id="stUnit"></div>
+    <button id="stGo">عرض التفاصيل</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+
+/* ---------------- data ---------------- */
+var DEFAULTS = {
+  papers: [
+    {id:"p1", name:"كوشيه", gsm:115, price:60},
+    {id:"p2", name:"كوشيه", gsm:150, price:60},
+    {id:"p3", name:"كوشيه", gsm:200, price:62},
+    {id:"p4", name:"كوشيه", gsm:250, price:64},
+    {id:"p5", name:"كوشيه", gsm:300, price:66},
+    {id:"p6", name:"أبيض", gsm:80, price:55},
+    {id:"p7", name:"أبيض", gsm:100, price:56},
+    {id:"p8", name:"دوبلكس", gsm:350, price:45},
+    {id:"p9", name:"دوبلكس", gsm:400, price:46},
+    {id:"p10", name:"بريستول", gsm:230, price:70},
+    {id:"p11", name:"ورق استيكر لاصق", gsm:80, price:120}
+  ],
+  sheets: [
+    {id:"s1", name:"فرخ كامل 70×100", w:70, h:100},
+    {id:"s2", name:"فرخ 60×90 (جاير)", w:60, h:90},
+    {id:"s3", name:"فرخ 66×88", w:66, h:88},
+    {id:"s4", name:"نص فرخ 50×70", w:50, h:70},
+    {id:"s5", name:"ربع فرخ 35×50", w:35, h:50},
+    {id:"s6", name:"SRA3 32×45 (ديجيتال)", w:32, h:45},
+    {id:"s7", name:"A3+ 33×48 (ديجيتال)", w:33, h:48}
+  ],
+  offset:{price:60, plate:100, minImpr:2000, minCost:0},
+  digital:{price:2.5, minCost:50},
+  fins: [
+    {id:"f1", name:"قص وتقطيع", basis:"sheet", price:50, min:50},
+    {id:"f2", name:"سلوفان مط", basis:"sheet", price:3000, min:0},
+    {id:"f3", name:"سلوفان لامع", basis:"sheet", price:2800, min:0},
+    {id:"f4", name:"تكسير (ريجا)", basis:"piece", price:250, min:1000},
+    {id:"f5", name:"بصمة / فورمة", basis:"piece", price:300, min:2000},
+    {id:"f6", name:"لصق", basis:"piece", price:350, min:1000},
+    {id:"f7", name:"دبوس / سلك", basis:"piece", price:300, min:800},
+    {id:"f8", name:"تغليف شرينك", basis:"piece", price:500, min:300}
+  ],
+  defs:{wasteOffset:10, wasteDigital:5, labor:300, margin:30, tax:14, bleed:0.3, grip:0.5, gutter:0.2}
+};
+
+var KEY_S = "printcalc.settings.v1", KEY_C = "printcalc.calc.v1";
+var S = load(KEY_S, DEFAULTS);
+var C = load(KEY_C, {
+  type:"offset", sides:"1", colors:"4", qty:1000,
+  pieceW:9, pieceH:5.5, sheetW:70, sheetH:100, sheetId:"s1",
+  paperId:"p5", paperPrice:66, fins:["f1"], waste:10, labor:300, margin:30, tax:14
+});
+
+function load(k, def){
+  try{
+    var raw = localStorage.getItem(k);
+    if(!raw) return JSON.parse(JSON.stringify(def));
+    var o = JSON.parse(raw);
+    return Object.assign(JSON.parse(JSON.stringify(def)), o);
+  }catch(e){ return JSON.parse(JSON.stringify(def)); }
+}
+function saveS(){ try{ localStorage.setItem(KEY_S, JSON.stringify(S)); }catch(e){} }
+function saveC(){ try{ localStorage.setItem(KEY_C, JSON.stringify(C)); }catch(e){} }
+
+var $ = function(id){ return document.getElementById(id); };
+function num(el, d){ var v = parseFloat(el.value); return isFinite(v) ? v : (d||0); }
+function fmt(n, dec){
+  if(!isFinite(n)) n = 0;
+  var d = (dec===undefined) ? (Math.abs(n)>=100 ? 0 : 2) : dec;
+  return n.toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d});
+}
+function money(n){ return fmt(n, Math.abs(n)>=100?0:2) + " ج"; }
+function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
+
+/* ---------------- calc engine ---------------- */
+function compute(){
+  var qty = Math.max(0, Math.round(num($("qty"))));
+  var pw = num($("pieceW")), ph = num($("pieceH"));
+  var sw = num($("sheetW")), sh = num($("sheetH"));
+  var bleed = +S.defs.bleed || 0, grip = +S.defs.grip || 0;
+  var fw = pw + bleed*2, fh = ph + bleed*2;
+  var uw = Math.max(0, sw - grip*2), uh = Math.max(0, sh - grip*2);
+  var g = Math.max(0, +S.defs.gutter || 0);
+  var upsA = (fw>0&&fh>0) ? Math.floor((uw+g)/(fw+g))*Math.floor((uh+g)/(fh+g)) : 0;
+  var upsB = (fw>0&&fh>0) ? Math.floor((uh+g)/(fw+g))*Math.floor((uw+g)/(fh+g)) : 0;
+  var ups = Math.max(upsA, upsB, 0);
+
+  var waste = Math.max(0, num($("waste")));
+  var rawSheets = ups > 0 ? Math.ceil(qty/ups) : 0;
+  var sheets = rawSheets > 0 ? Math.ceil(rawSheets * (1 + waste/100)) : 0;
+
+  var paper = null;
+  for(var i=0;i<S.papers.length;i++){ if(S.papers[i].id === C.paperId){ paper = S.papers[i]; break; } }
+  var gsm = paper ? +paper.gsm : 0;
+  var priceKg = num($("paperPrice"));
+  var m2 = (sw/100) * (sh/100);
+  var kgSheet = m2 * (gsm/1000);
+  var paperCost = sheets * kgSheet * priceKg;
+
+  var sides = +C.sides, colors = +$("colors").value;
+  var printCost = 0, printDetail = "";
+  if(C.type === "offset"){
+    var impressions = sheets * sides;
+    var charged = Math.max(impressions, +S.offset.minImpr || 0);
+    var plates = colors * sides;
+    printCost = (charged/1000) * (+S.offset.price) * colors + plates * (+S.offset.plate);
+    if(+S.offset.minCost > printCost) printCost = +S.offset.minCost;
+    printDetail = plates + " لوح زنك + " + fmt(charged,0) + " سحبة × " + colors + " لون";
+  }else{
+    var imp = sheets * sides;
+    printCost = Math.max(imp * (+S.digital.price), +S.digital.minCost || 0);
+    printDetail = fmt(imp,0) + " وجه طباعة ديجيتال";
+  }
+
+  var finLines = [], finTotal = 0;
+  S.fins.forEach(function(f){
+    if(C.fins.indexOf(f.id) === -1) return;
+    var units = f.basis === "piece" ? qty : sheets;
+    var cost = Math.max((units/1000) * (+f.price), +f.min || 0);
+    if(units <= 0) cost = 0;
+    finLines.push({name:f.name, cost:cost, detail: fmt(units,0) + (f.basis==="piece" ? " نسخة" : " فرخ")});
+    finTotal += cost;
+  });
+
+  var labor = Math.max(0, num($("labor")));
+  var cost = paperCost + printCost + finTotal + labor;
+  var margin = Math.max(0, num($("margin")));
+  var sell = cost * (1 + margin/100);
+  var taxPct = Math.max(0, num($("tax")));
+  var vat = sell * taxPct/100;
+  var total = sell + vat;
+
+  return {
+    qty:qty, pw:pw, ph:ph, sw:sw, sh:sh, fw:fw, fh:fh, uw:uw, uh:uh, ups:ups,
+    rawSheets:rawSheets, sheets:sheets, waste:waste, gsm:gsm, kgSheet:kgSheet,
+    kgTotal:kgSheet*sheets, paperCost:paperCost, printCost:printCost, printDetail:printDetail,
+    finLines:finLines, finTotal:finTotal, labor:labor, cost:cost,
+    margin:margin, sell:sell, taxPct:taxPct, vat:vat, total:total,
+    unit: qty>0 ? total/qty : 0, per1000: qty>0 ? total/qty*1000 : 0,
+    paperName: paper ? (paper.name + " " + paper.gsm + " جم") : "—",
+    sides:sides, colors:colors, type:C.type
+  };
+}
+
+/* ---------------- render: options ---------------- */
+function fillSheetSelect(){
+  var sel = $("sheetSel"), html = "";
+  S.sheets.forEach(function(s){
+    html += '<option value="'+s.id+'">'+esc(s.name)+'</option>';
+  });
+  html += '<option value="custom">مقاس مخصص</option>';
+  sel.innerHTML = html;
+  var match = null;
+  S.sheets.forEach(function(s){
+    if(+s.w === +C.sheetW && +s.h === +C.sheetH) match = s.id;
+  });
+  sel.value = match || "custom";
+}
+function fillPaperSelect(){
+  var sel = $("paperSel"), html = "";
+  S.papers.forEach(function(p){
+    html += '<option value="'+p.id+'">'+esc(p.name)+" "+p.gsm+" جم</option>";
+  });
+  sel.innerHTML = html;
+  if(!S.papers.some(function(p){return p.id===C.paperId;}) && S.papers.length){
+    C.paperId = S.papers[0].id;
+  }
+  sel.value = C.paperId;
+}
+function fillFinBoxes(){
+  var box = $("finBox"), html = "";
+  S.fins.forEach(function(f){
+    var on = C.fins.indexOf(f.id) !== -1;
+    var pr = f.basis === "piece" ? "لكل 1000 نسخة" : "لكل 1000 فرخ";
+    html += '<label class="'+(on?"on":"")+'" data-fin="'+f.id+'">'
+      + '<input type="checkbox" data-finbox="'+f.id+'" '+(on?"checked":"")+'>'
+      + '<span class="nm">'+esc(f.name)+'</span>'
+      + '<span class="pr">'+pr+' · '+fmt(+f.price,0)+' ج'+(+f.min? ' · أقل '+fmt(+f.min,0):"")+'</span></label>';
+  });
+  box.innerHTML = html;
+  Array.prototype.forEach.call(box.querySelectorAll("input[data-finbox]"), function(cb){
+    cb.addEventListener("change", function(){
+      var id = cb.getAttribute("data-finbox");
+      var i = C.fins.indexOf(id);
+      if(cb.checked && i === -1) C.fins.push(id);
+      if(!cb.checked && i !== -1) C.fins.splice(i,1);
+      cb.closest("label").classList.toggle("on", cb.checked);
+      saveC(); render();
+    });
+  });
+}
+function refreshNotes(){
+  $("bleedNote").textContent = "البليد " + S.defs.bleed + " سم والهامش " + S.defs.grip +
+    " سم من كل ناحية (من الإعدادات). الفرخ الصافي = " + fmt(Math.max(0,+C.sheetW - S.defs.grip*2),1) +
+    "×" + fmt(Math.max(0,+C.sheetH - S.defs.grip*2),1) + " سم.";
+  var p = null;
+  S.papers.forEach(function(x){ if(x.id === C.paperId) p = x; });
+  $("paperNote").textContent = p ? ("سعر الكيلو الافتراضي " + fmt(+p.price,0) + " ج — تقدر تغيّره للحساب ده بس.") : "";
+}
+
+/* ---------------- render: results ---------------- */
+function render(){
+  refreshNotes();
+  var r = compute();
+  var warn = "";
+  if(r.qty <= 0) warn = "اكتب الكمية المطلوبة.";
+  else if(r.ups <= 0) warn = "المقاس أكبر من الفرخ المستخدم. غيّر مقاس الفرخ أو صغّر المطبوع.";
+  $("warn").textContent = warn;
+  $("warn").classList.toggle("show", !!warn);
+
+  $("kTotal").innerHTML = fmt(r.total,0) + ' <small>ج</small>';
+  $("kUnit").innerHTML = fmt(r.unit,2) + ' <small>ج</small>';
+  $("kCost").innerHTML = fmt(r.cost,0) + ' <small>ج</small>';
+  $("kSheets").innerHTML = fmt(r.sheets,0) + ' <small>فرخ</small>';
+
+  var rows = "";
+  rows += row("الورق — " + esc(r.paperName) + " · " + fmt(r.sheets,0) + " فرخ · " + fmt(r.kgTotal,1) + " كجم", money(r.paperCost));
+  rows += row("الطباعة — " + (r.type==="offset"?"أوفست":"ديجيتال") + " " + (r.sides===2?"وش وظهر":"وجه واحد") + " · " + esc(r.printDetail), money(r.printCost));
+  r.finLines.forEach(function(f){ rows += row("تشطيب — " + esc(f.name) + " · " + esc(f.detail), money(f.cost)); });
+  rows += row("مصنعية", money(r.labor));
+  rows += '<tr class="tot"><td>إجمالي التكلفة</td><td>' + money(r.cost) + "</td></tr>";
+  rows += row("هامش ربح " + fmt(r.margin,0) + "%", "+ " + money(r.sell - r.cost));
+  rows += '<tr class="sub"><td>سعر البيع قبل الضريبة</td><td>' + money(r.sell) + "</td></tr>";
+  rows += row("ضريبة " + fmt(r.taxPct,0) + "%", "+ " + money(r.vat));
+  rows += '<tr class="tot"><td>الإجمالي للعميل</td><td>' + money(r.total) + "</td></tr>";
+  rows += '<tr class="sub"><td>سعر النسخة / سعر الألف</td><td>' + fmt(r.unit,2) + " ج / " + fmt(r.per1000,0) + " ج</td></tr>";
+  $("breakdown").innerHTML = rows;
+
+  $("calcNote").textContent = r.ups > 0
+    ? ("المقاس بعد البليد " + fmt(r.fw,1) + "×" + fmt(r.fh,1) + " سم · الفرخ الصافي " + fmt(r.uw,1) + "×" + fmt(r.uh,1) +
+       " سم · " + r.ups + " قطعة في الفرخ · " + fmt(r.qty,0) + " نسخة + هالك " + fmt(r.waste,0) + "% = " + fmt(r.sheets,0) + " فرخ.")
+    : "الحساب مستني مقاس صحيح.";
+
+  $("stTotal").textContent = fmt(r.total,0) + " ج";
+  $("stUnit").textContent = r.qty>0 ? ("النسخة " + fmt(r.unit,2) + " ج") : "";
+  window.__last = r;
+}
+function row(a,b){ return "<tr><td>" + a + "</td><td>" + b + "</td></tr>"; }
+
+/* ---------------- settings screens ---------------- */
+function renderPapers(){
+  var box = $("setPapers"), html = "";
+  S.papers.forEach(function(p,i){
+    html += '<div class="row" data-list="papers" data-i="'+i+'">'
+      + '<div class="flds"><input class="full" data-k="name" value="'+esc(p.name)+'" placeholder="نوع الورق">'
+      + '<input data-k="gsm" type="number" inputmode="numeric" value="'+p.gsm+'" placeholder="جرام">'
+      + '<input data-k="price" type="number" inputmode="decimal" value="'+p.price+'" placeholder="سعر الكيلو"></div>'
+      + '<button class="del" data-del="papers" data-i="'+i+'">×</button></div>';
+  });
+  box.innerHTML = html;
+}
+function renderSheets(){
+  var box = $("setSheets"), html = "";
+  S.sheets.forEach(function(s,i){
+    html += '<div class="row" data-list="sheets" data-i="'+i+'">'
+      + '<div class="flds"><input class="full" data-k="name" value="'+esc(s.name)+'" placeholder="اسم المقاس">'
+      + '<input data-k="w" type="number" inputmode="decimal" value="'+s.w+'" placeholder="عرض سم">'
+      + '<input data-k="h" type="number" inputmode="decimal" value="'+s.h+'" placeholder="طول سم"></div>'
+      + '<button class="del" data-del="sheets" data-i="'+i+'">×</button></div>';
+  });
+  box.innerHTML = html;
+}
+function renderFins(){
+  var box = $("setFins"), html = "";
+  S.fins.forEach(function(f,i){
+    html += '<div class="row" data-list="fins" data-i="'+i+'">'
+      + '<div class="flds three">'
+      + '<input class="full" data-k="name" value="'+esc(f.name)+'" placeholder="التشطيب">'
+      + '<select data-k="basis" aria-label="وحدة الحساب"><option value="piece"'+(f.basis==="piece"?" selected":"")+'>نسخة</option>'
+      + '<option value="sheet"'+(f.basis==="sheet"?" selected":"")+'>فرخ</option></select>'
+      + '<input data-k="price" type="number" inputmode="decimal" value="'+f.price+'" placeholder="سعر/1000">'
+      + '<input data-k="min" type="number" inputmode="decimal" value="'+f.min+'" placeholder="أقل"></div>'
+      + '<button class="del" data-del="fins" data-i="'+i+'">×</button></div>';
+  });
+  box.innerHTML = html;
+}
+function renderDefs(){
+  $("sOffPrice").value = S.offset.price;
+  $("sOffPlate").value = S.offset.plate;
+  $("sOffMin").value = S.offset.minImpr;
+  $("sOffMinCost").value = S.offset.minCost;
+  $("sDigPrice").value = S.digital.price;
+  $("sDigMinCost").value = S.digital.minCost;
+  $("sWasteOff").value = S.defs.wasteOffset;
+  $("sWasteDig").value = S.defs.wasteDigital;
+  $("sLabor").value = S.defs.labor;
+  $("sMargin").value = S.defs.margin;
+  $("sTax").value = S.defs.tax;
+  $("sBleed").value = S.defs.bleed;
+  $("sGrip").value = S.defs.grip;
+  $("sGutter").value = S.defs.gutter;
+}
+function renderSettings(){ renderPapers(); renderSheets(); renderFins(); renderDefs(); }
+
+/* ---------------- form <-> state ---------------- */
+var CALC_FIELDS = ["qty","pieceW","pieceH","sheetW","sheetH","paperPrice","waste","labor","margin","tax"];
+function syncFromState(){
+  CALC_FIELDS.forEach(function(k){ if($(k)) $(k).value = C[k]; });
+  $("colors").value = C.colors;
+  Array.prototype.forEach.call($("segType").children, function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-v")===C.type); });
+  Array.prototype.forEach.call($("segSides").children, function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-v")===String(C.sides)); });
+  fillSheetSelect(); fillPaperSelect(); fillFinBoxes(); refreshNotes(); render();
+}
+function readCalc(){
+  CALC_FIELDS.forEach(function(k){ if($(k)) C[k] = $(k).value === "" ? 0 : parseFloat($(k).value); });
+  C.colors = $("colors").value;
+  saveC();
+}
+function bindCalc(){
+  CALC_FIELDS.forEach(function(k){
+    if(!$(k)) return;
+    $(k).addEventListener("input", function(){ readCalc(); render(); });
+  });
+  $("colors").addEventListener("change", function(){ C.colors = $("colors").value; saveC(); render(); });
+  Array.prototype.forEach.call($("segType").children, function(b){
+    b.addEventListener("click", function(){
+      C.type = b.getAttribute("data-v");
+      Array.prototype.forEach.call($("segType").children, function(x){ x.setAttribute("aria-pressed", x===b); });
+      C.waste = C.type === "digital" ? S.defs.wasteDigital : S.defs.wasteOffset;
+      $("waste").value = C.waste;
+      var isDig = C.type === "digital";
+      if(isDig && +C.sheetW === 70 && +C.sheetH === 100){ C.sheetW = 32; C.sheetH = 45; }
+      if(!isDig && +C.sheetW === 32 && +C.sheetH === 45){ C.sheetW = 70; C.sheetH = 100; }
+      $("sheetW").value = C.sheetW; $("sheetH").value = C.sheetH;
+      fillSheetSelect(); saveC(); render();
+    });
+  });
+  Array.prototype.forEach.call($("segSides").children, function(b){
+    b.addEventListener("click", function(){
+      C.sides = b.getAttribute("data-v");
+      Array.prototype.forEach.call($("segSides").children, function(x){ x.setAttribute("aria-pressed", x===b); });
+      saveC(); render();
+    });
+  });
+  $("sheetSel").addEventListener("change", function(){
+    var id = $("sheetSel").value;
+    var s = null;
+    S.sheets.forEach(function(x){ if(x.id === id) s = x; });
+    if(!s) return;
+    C.sheetW = +s.w; C.sheetH = +s.h;
+    $("sheetW").value = s.w; $("sheetH").value = s.h;
+    saveC(); refreshNotes(); render();
+  });
+  $("paperSel").addEventListener("change", function(){
+    var id = $("paperSel").value;
+    var p = null;
+    S.papers.forEach(function(x){ if(x.id === id) p = x; });
+    if(!p) return;
+    C.paperId = p.id; C.paperPrice = +p.price;
+    $("paperPrice").value = p.price;
+    saveC(); refreshNotes(); render();
+  });
+}
+
+/* ---------------- examples ---------------- */
+var EXAMPLES = [
+  {label:"كروت شخصية", v:{type:"offset", sides:"2", colors:"4", qty:1000, pieceW:9, pieceH:5.5, sheetW:70, sheetH:100, paperId:"p5", fins:["f1","f2","f4"], waste:10, labor:300, margin:30, tax:14}},
+  {label:"فلاير A5", v:{type:"offset", sides:"1", colors:"4", qty:5000, pieceW:14.8, pieceH:21, sheetW:70, sheetH:100, paperId:"p2", fins:["f1"], waste:10, labor:300, margin:30, tax:14}},
+  {label:"بوكس تغليف", v:{type:"offset", sides:"1", colors:"4", qty:1000, pieceW:40, pieceH:30, sheetW:70, sheetH:100, paperId:"p8", fins:["f1","f4","f6"], waste:12, labor:400, margin:30, tax:14}},
+  {label:"استيكر", v:{type:"digital", sides:"1", colors:"4", qty:2000, pieceW:5, pieceH:5, sheetW:32, sheetH:45, paperId:"p11", fins:["f1"], waste:5, labor:200, margin:35, tax:14}}
+];
+function renderExamples(){
+  var box = $("examples"), html = "";
+  EXAMPLES.forEach(function(ex,i){ html += '<button class="chip" data-ex="'+i+'">'+esc(ex.label)+"</button>"; });
+  box.innerHTML = html;
+}
+function applyExample(i){
+  var ex = EXAMPLES[i]; if(!ex) return;
+  Object.keys(ex.v).forEach(function(k){ C[k] = ex.v[k]; });
+  var p = null;
+  S.papers.forEach(function(x){ if(x.id === C.paperId) p = x; });
+  if(p) C.paperPrice = +p.price;
+  saveC(); syncFromState(); toast("اتحمّل مثال: " + ex.label);
+}
+
+/* ---------------- settings events ---------------- */
+document.addEventListener("input", function(e){
+  var t = e.target;
+  var row = t && t.closest ? t.closest("[data-list]") : null;
+  if(!row) return;
+  var list = row.getAttribute("data-list"), i = +row.getAttribute("data-i"), k = t.getAttribute("data-k");
+  if(!k || !S[list] || !S[list][i]) return;
+  S[list][i][k] = (k === "name" || k === "basis") ? t.value : (t.value === "" ? 0 : parseFloat(t.value));
+  saveS();
+  if(list === "papers"){ fillPaperSelect(); refreshNotes(); }
+  if(list === "fins"){ fillFinBoxes(); }
+  if(list === "sheets"){ fillSheetSelect(); }
+  render();
+});
+document.addEventListener("click", function(e){
+  var del = e.target.closest ? e.target.closest("[data-del]") : null;
+  if(del){
+    var list = del.getAttribute("data-del"), i = +del.getAttribute("data-i");
+    if(S[list] && S[list][i]){
+      S[list].splice(i,1); saveS(); renderSettings(); fillPaperSelect(); fillSheetSelect(); fillFinBoxes(); render();
+    }
+    return;
+  }
+  var add = e.target.closest ? e.target.closest("[data-add]") : null;
+  if(add){
+    var which = add.getAttribute("data-add");
+    if(which === "papers") S.papers.push({id:uid("p"), name:"ورق جديد", gsm:150, price:60});
+    if(which === "sheets") S.sheets.push({id:uid("s"), name:"مقاس جديد", w:50, h:70});
+    if(which === "fins") S.fins.push({id:uid("f"), name:"تشطيب جديد", basis:"piece", price:0, min:0});
+    saveS(); renderSettings(); fillPaperSelect(); fillSheetSelect(); fillFinBoxes(); render();
+    return;
+  }
+  var ex = e.target.closest ? e.target.closest("[data-ex]") : null;
+  if(ex){ applyExample(+ex.getAttribute("data-ex")); return; }
+});
+
+/* settings numeric fields (printing + defaults) */
+function bindSettingsNumbers(){
+  var map = {
+    sOffPrice:["offset","price"], sOffPlate:["offset","plate"], sOffMin:["offset","minImpr"], sOffMinCost:["offset","minCost"],
+    sDigPrice:["digital","price"], sDigMinCost:["digital","minCost"],
+    sWasteOff:["defs","wasteOffset"], sWasteDig:["defs","wasteDigital"], sLabor:["defs","labor"],
+    sMargin:["defs","margin"], sTax:["defs","tax"], sBleed:["defs","bleed"], sGrip:["defs","grip"], sGutter:["defs","gutter"]
+  };
+  Object.keys(map).forEach(function(id){
+    var el = $(id); if(!el) return;
+    el.addEventListener("input", function(){
+      var m = map[id];
+      S[m[0]][m[1]] = el.value === "" ? 0 : parseFloat(el.value);
+      saveS(); refreshNotes(); render();
+    });
+  });
+}
+
+/* ---------------- tabs ---------------- */
+function showTab(which){
+  var calc = which === "calc";
+  $("tabCalc").setAttribute("aria-selected", calc ? "true" : "false");
+  $("tabSet").setAttribute("aria-selected", calc ? "false" : "true");
+  $("screenCalc").classList.toggle("hide", !calc);
+  $("screenSet").classList.toggle("hide", calc);
+  $("stickyBar").classList.toggle("hide", !calc);
+  window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
+}
+
+/* ---------------- quote ---------------- */
+function quoteText(r){
+  var L = [];
+  L.push("عرض سعر — حاسبة المطبوعات");
+  L.push("النوع: " + (r.type === "offset" ? "أوفست" : "ديجيتال") + " — " + r.colors + " لون — " + (r.sides === 2 ? "وش وظهر" : "وجه واحد"));
+  L.push("المقاس: " + fmt(r.pw,1) + "×" + fmt(r.ph,1) + " سم على فرخ " + fmt(r.sw,0) + "×" + fmt(r.sh,0) + " سم");
+  L.push("الورق: " + r.paperName);
+  L.push("الكمية: " + fmt(r.qty,0) + " نسخة");
+  if(r.finLines.length) L.push("التشطيب: " + r.finLines.map(function(f){return f.name;}).join(" + "));
+  L.push("");
+  L.push("التكلفة: " + money(r.cost));
+  L.push("هامش الربح " + fmt(r.margin,0) + "%: +" + money(r.sell - r.cost));
+  L.push("سعر البيع: " + money(r.sell));
+  L.push("ضريبة " + fmt(r.taxPct,0) + "%: +" + money(r.vat));
+  L.push("الإجمالي: " + money(r.total));
+  L.push("سعر النسخة: " + fmt(r.unit,2) + " ج — سعر الألف: " + fmt(r.per1000,0) + " ج");
+  L.push("");
+  L.push("(الأسعار تقديرية وقابلة للتعديل)");
+  return L.join("\n");
+}
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(window.__tt); window.__tt = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+function copyQuote(){
+  var r = window.__last || compute();
+  var txt = quoteText(r);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast("اتنسخ عرض السعر"); }, function(){ fallbackCopy(txt); });
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  var ta = document.createElement("textarea");
+  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("اتنسخ عرض السعر"); }catch(e){ toast("مش قادر ينسخ"); }
+  document.body.removeChild(ta);
+}
+
+/* ---------------- export / import ---------------- */
+function exportJSON(){
+  var blob = new Blob([JSON.stringify(S, null, 2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "printcalc-prices.json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  toast("اتصدّر ملف الأسعار");
+}
+function importJSON(file){
+  var fr = new FileReader();
+  fr.onload = function(){
+    try{
+      var o = JSON.parse(fr.result);
+      if(!o || !Array.isArray(o.papers) || !Array.isArray(o.sheets) || !Array.isArray(o.fins)) throw new Error("bad");
+      S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), o);
+      S.offset = Object.assign({}, DEFAULTS.offset, o.offset || {});
+      S.digital = Object.assign({}, DEFAULTS.digital, o.digital || {});
+      S.defs = Object.assign({}, DEFAULTS.defs, o.defs || {});
+      saveS(); renderSettings(); fillPaperSelect(); fillSheetSelect(); fillFinBoxes(); refreshNotes(); render();
+      toast("اتحمّلت الأسعار");
+    }catch(e){ toast("الملف مش صالح"); }
+  };
+  fr.readAsText(file);
+}
+
+/* ---------------- init ---------------- */
+function init(){
+  $("tabCalc").addEventListener("click", function(){ showTab("calc"); });
+  $("tabSet").addEventListener("click", function(){ showTab("set"); });
+  $("copyBtn").addEventListener("click", copyQuote);
+  $("shareBtn").addEventListener("click", function(){
+    var txt = quoteText(window.__last || compute());
+    if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
+    else copyQuote();
+  });
+  $("stGo").addEventListener("click", function(){
+    $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  $("exportBtn").addEventListener("click", exportJSON);
+  $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change", function(e){
+    if(e.target.files && e.target.files[0]) importJSON(e.target.files[0]);
+    e.target.value = "";
+  });
+  $("resetBtn").addEventListener("click", function(){
+    if(!confirm("ترجع كل الأسعار للافتراضي؟")) return;
+    S = JSON.parse(JSON.stringify(DEFAULTS)); saveS();
+    renderSettings(); fillPaperSelect(); fillSheetSelect(); fillFinBoxes(); refreshNotes(); render();
+    toast("رجعت الأسعار الافتراضية");
+  });
+
+  bindCalc();
+  bindSettingsNumbers();
+  renderExamples();
+  syncFromState();
+  renderSettings();
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+})();
+</script>
+</body>
+</html>
