@@ -791,6 +791,7 @@ function showTab(which){
   $("screenCalc").classList.toggle("hide", !calc);
   $("screenSet").classList.toggle("hide", calc);
   $("stickyBar").classList.toggle("hide", !calc);
+  try{ history.replaceState(null, "", calc ? location.pathname + location.search : "#settings"); }catch(e){}
   window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
 }
 
@@ -891,6 +892,7 @@ function init(){
   renderExamples();
   syncFromState();
   renderSettings();
+  if(location.hash === "#settings") showTab("set");
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
