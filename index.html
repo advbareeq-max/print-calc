@@ -311,7 +311,7 @@ table.br tr.sub td{color:#cfe9e6}
   </div>
 
   <div class="card">
-    <h2>التشطيبات<span class="hint">الاسم · الوحدة · سعر/١٠٠٠ · أقل</span></h2>
+    <h2>التشطيبات<span class="hint">الاسم · الوحدة · سعر الألف · أقل تكلفة</span></h2>
     <div id="setFins"></div>
     <button class="addbtn" data-add="fins">+ ضيف تشطيب</button>
   </div>
@@ -375,13 +375,13 @@ var DEFAULTS = {
     {id:"p11", name:"ورق استيكر لاصق", gsm:80, price:120}
   ],
   sheets: [
-    {id:"s1", name:"فرخ كامل 70×100", w:70, h:100},
-    {id:"s2", name:"فرخ 60×90 (جاير)", w:60, h:90},
-    {id:"s3", name:"فرخ 66×88", w:66, h:88},
-    {id:"s4", name:"نص فرخ 50×70", w:50, h:70},
-    {id:"s5", name:"ربع فرخ 35×50", w:35, h:50},
-    {id:"s6", name:"SRA3 32×45 (ديجيتال)", w:32, h:45},
-    {id:"s7", name:"A3+ 33×48 (ديجيتال)", w:33, h:48}
+    {id:"s1", name:"كامل 70×100", w:70, h:100},
+    {id:"s2", name:"جاير 60×90", w:60, h:90},
+    {id:"s3", name:"66×88", w:66, h:88},
+    {id:"s4", name:"نص 50×70", w:50, h:70},
+    {id:"s5", name:"ربع 35×50", w:35, h:50},
+    {id:"s6", name:"SRA3 32×45", w:32, h:45},
+    {id:"s7", name:"A3+ 33×48", w:33, h:48}
   ],
   offset:{price:60, plate:100, minImpr:2000, minCost:0},
   digital:{price:2.5, minCost:50},
@@ -424,7 +424,7 @@ function fmt(n, dec){
   var d = (dec===undefined) ? (Math.abs(n)>=100 ? 0 : 2) : dec;
   return n.toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d});
 }
-function money(n){ return fmt(n, Math.abs(n)>=100?0:2) + " ج"; }
+function money(n){ var d = (n % 1 === 0) ? 0 : (Math.abs(n) >= 100 ? 0 : 2); return fmt(n, d) + " ج"; }
 function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
 
